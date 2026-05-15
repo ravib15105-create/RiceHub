@@ -1,0 +1,6 @@
+{
+  "name": "RiceHub",
+  "description": "Premium B2B + B2C smart rice marketplace connecting farmers, wholesalers, and customers with AI price tracking and real-time chat.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["AI Price Prediction", "Real-time Marketplace", "Bulk Order Support"]
+}

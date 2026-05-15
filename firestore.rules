@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    // --- User Profiles ---
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) && isVerified();
+      allow update: if isOwner(userId);
+      
+      match /private/info {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // --- Products ---
+    match /products/{productId} {
+      allow read: if true; // Public marketplace
+      allow create: if isVerified() && isOwner(incoming().sellerId);
+      allow update: if isOwner(existing().sellerId) || isAdmin();
+      allow delete: if isOwner(existing().sellerId) || isAdmin();
+    }
+
+    // --- Chats ---
+    match /chats/{chatId} {
+      allow read: if isSignedIn() && request.auth.uid in existing().participants;
+      allow create: if isSignedIn() && request.auth.uid in incoming().participants;
+      allow update: if isSignedIn() && request.auth.uid in existing().participants;
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow create: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants && isOwner(incoming().senderId);
+      }
+    }
+
+    // --- Orders ---
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (request.auth.uid == existing().buyerId || request.auth.uid == existing().sellerId);
+      allow create: if isSignedIn() && request.auth.uid == incoming().buyerId;
+      allow update: if isSignedIn() && (request.auth.uid == existing().buyerId || request.auth.uid == existing().sellerId || isAdmin());
+    }
+    
+    // --- Admins collection ---
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && request.auth.uid == adminId;
+    }
+  }
+}

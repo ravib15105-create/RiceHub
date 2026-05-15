@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Public profile information for all users.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["farmer", "wholesaler", "retailer", "customer", "admin", "vendor", "delivery_partner"] },
+        "location": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "bio": { "type": "string" },
+        "walletBalance": { "type": "number" },
+        "referralCode": { "type": "string" }
+      }
+    },
+    "PrivateUserInfo": {
+      "title": "Private User Info",
+      "description": "Sensitive user information restricted to the owner.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "phoneNumber": { "type": "string" },
+        "gstNumber": { "type": "string" },
+        "addresses": { "type": "array", "items": { "type": "object" } },
+        "bankDetails": { "type": "object" }
+      }
+    },
+    "Product": {
+      "title": "Rice Product",
+      "description": "A premium rice listing in the marketplace.",
+      "type": "object",
+      "properties": {
+        "vendorId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["HMT", "Sonamasoori", "Kolam", "JSR", "Brown", "Organic", "Single Polish", "Diabetic", "Steam", "Raw", "Basmati", "Hand Pound", "Low GI"] },
+        "brand": { "type": "string" },
+        "ageOfRice": { "type": "string" },
+        "variants": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "weight": { "type": "string" },
+              "price": { "type": "number" },
+              "discountPrice": { "type": "number" },
+              "stock": { "type": "number" }
+            }
+          } 
+        },
+        "nutritionInfo": { "type": "object" },
+        "cookingInstructions": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "videoUrl": { "type": "string" },
+        "isPremium": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "createdAt": { "type": "integer" }
+      }
+    },
+    "Order": {
+      "title": "Marketplace Order",
+      "description": "A transaction between buyer, vendor and delivery.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "totalAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["placed", "packed", "dispatched", "out_for_delivery", "delivered", "cancelled"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "deliveryAddress": { "type": "object" },
+        "deliverySlot": { "type": "string" },
+        "tracking": { "type": "object" },
+        "deliveryAgentId": { "type": "string" },
+        "createdAt": { "type": "integer" }
+      }
+    },
+    "Blog": {
+      "title": "Blog Post",
+      "description": "Educational content about rice and health.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "category": { "type": "string" },
+        "image": { "type": "string" },
+        "author": { "type": "string" },
+        "createdAt": { "type": "integer" }
+      }
+    },
+    "SubscriptionPlan": {
+      "title": "Monthly Subscription",
+      "description": "Recurring rice delivery plans.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "weight": { "type": "string" },
+        "frequency": { "type": "string" },
+        "nextDelivery": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "paused", "cancelled"] }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "Public user profiles." },
+    "/users/{userId}/private/info": { "schema": "PrivateUserInfo", "description": "Sensitive user data." },
+    "/products/{productId}": { "schema": "Product", "description": "Rice product listings." },
+    "/orders/{orderId}": { "schema": "Order", "description": "Transaction records." },
+    "/blogs/{blogId}": { "schema": "Blog", "description": "Knowledge base entries." },
+    "/subscriptions/{subId}": { "schema": "SubscriptionPlan", "description": "Recurring orders." }
+  }
+}
